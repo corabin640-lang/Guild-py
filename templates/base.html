@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ brand }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top"><div class="brand">{{ brand }}</div>
+  {% if session.get('admin') %}<form method="post" action="{{ url_for('logout') }}"><button class="outline">Logout</button></form>{% endif %}
+  </header>
+  <main class="wrap">
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}<div class="messages">{% for message in messages %}<div>{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer>Bangladesh Region · Admin Account Manager</footer>
+</body>
+</html>

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="heading">
+  <div><h1>Guest Account Panel</h1><p class="muted">Region: Bangladesh · Prefix: SIAM</p></div>
+  <div class="credit">UNLIMITED CREDITS</div>
+</div>
+<section class="panel">
+  <h2>Generate Accounts</h2>
+  {% if generator_ready %}
+    <div class="status ready">Generator module found</div>
+  {% else %}
+    <div class="status waiting">Guest Generator folder is ready — waiting for your module</div>
+  {% endif %}
+  <form method="post" action="{{ url_for('generate') }}" class="generate-form">
+    <div><label>Number of accounts (1–10)</label><input type="number" name="count" min="1" max="10" value="1" required></div>
+    <button class="primary">Generate</button>
+  </form>
+  <p class="muted small">Generate কাজ করার জন্য guest_generator/generator.py-তে নির্ধারিত interface দিতে হবে।</p>
+</section>
+<section class="panel">
+  <div class="section-head"><h2>Account History <span class="count">{{ total }}</span></h2>
+    <a class="button secondary" href="{{ url_for('download') }}">Download TXT</a>
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>UID</th><th>Password</th><th>Region</th><th>Created</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr><td>{{ loop.index }}</td><td class="mono">{{ row.uid }}</td><td class="mono">{{ row.password }}</td><td>{{ row.region }}</td><td>{{ row.created_at[:19].replace('T',' ') }}</td></tr>
+    {% else %}
+      <tr><td colspan="5" class="empty">এখনো কোনো অ্যাকাউন্ট সংরক্ষিত নেই।</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <div class="actions">
+    <button class="secondary" type="button" onclick="copyAll()">Copy All</button>
+    <form method="post" action="{{ url_for('clear_history') }}" onsubmit="return confirm('সব History মুছবেন?')"><button class="danger">Clear History</button></form>
+  </div>
+  <textarea id="copy-source" class="hidden">{% for row in rows %}{{ loop.index }}. {{ row.uid }}:{{ row.password }}
+{% endfor %}</textarea>
+</section>
+<script>
+function copyAll() {
+  const text = document.getElementById('copy-source').value.trim();
+  if (!text) { alert('কপি করার মতো কোনো তথ্য নেই।'); return; }
+  navigator.clipboard.writeText(text).then(() => alert('সব তথ্য কপি হয়েছে।'))
+    .catch(() => alert('Clipboard access পাওয়া যায়নি। TXT Download ব্যবহার করুন।'));
+}
+</script>
+{% endblock %}
